@@ -1,0 +1,23 @@
+{
+  "name": "shrinkee",
+  "displayName": "Shrinkee",
+  "version": "0.1.0",
+  "description": "Optimize, convert and resize the images in your project with the Shrinkee API.",
+  "author": { "name": "Kodee s. r. o.", "email": "support@shrinkee.com" },
+  "homepage": "https://shrinkee.com/docs/integrations/mcp",
+  "repository": "https://github.com/kodee-systems/shrinkee-mcp",
+  "license": "MIT",
+  "logo": "assets/logo.svg",
+  "keywords": ["images", "optimize", "webp", "avif", "mcp"],
+  "variables": {
+    "type": "object",
+    "properties": {
+      "SHRINKEE_API_KEY": {
+        "type": "string",
+        "title": "Shrinkee API key",
+        "description": "Get a key at https://shrinkee.com/dashboard/api"
+      }
+    },
+    "required": ["SHRINKEE_API_KEY"]
+  }
+}

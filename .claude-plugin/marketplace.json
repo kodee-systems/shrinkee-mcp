@@ -1,0 +1,13 @@
+{
+  "name": "shrinkee",
+  "description": "Shrinkee for Claude Code: optimize, convert and resize the images of a project.",
+  "owner": { "name": "Kodee s. r. o." },
+  "plugins": [
+    {
+      "name": "shrinkee",
+      "source": "./claude-plugin",
+      "description": "Optimize, convert and resize the images on your computer with Shrinkee.",
+      "version": "0.1.0"
+    }
+  ]
+}

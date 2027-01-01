@@ -1,0 +1,43 @@
+name: Publish to the MCP registry
+
+# Runs only by hand, after this version is on npm: the registry reads "mcpName" from the published package.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type the version to list (it must match package.json and server.json)
+        required: true
+
+# The sign-in uses the identity token of this run. The repository is public, so the checkout needs no permission.
+permissions:
+  id-token: write
+
+jobs:
+  registry:
+    runs-on: ubuntu-24.04
+    environment: mcp-registry
+    env:
+      CONFIRM: ${{ inputs.confirm }}
+      PUBLISHER_VERSION: v1.8.63
+      PUBLISHER_SHA256: f941fe70294f400d98705b584c889d68172409eca22b392cc1e0a59eaf2ae043
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The version matches
+        run: |
+          test "$(jq -r .version package.json)" = "$CONFIRM"
+          test "$(jq -r .version server.json)" = "$CONFIRM"
+          test "$(jq -r '.packages[0].version' server.json)" = "$CONFIRM"
+      - name: This version is on npm
+        run: |
+          if [ "$(npm view "@shrinkee/mcp@$CONFIRM" version 2>/dev/null)" != "$CONFIRM" ]; then
+            echo "::error::@shrinkee/mcp $CONFIRM is not on npm yet. Publish it to npm first, then run this again."
+            exit 1
+          fi
+      - name: Get mcp-publisher
+        run: |
+          curl --fail --location --silent --show-error --output mcp-publisher.tar.gz \
+            "https://github.com/modelcontextprotocol/registry/releases/download/$PUBLISHER_VERSION/mcp-publisher_linux_amd64.tar.gz"
+          echo "$PUBLISHER_SHA256  mcp-publisher.tar.gz" | sha256sum --check
+          tar xzf mcp-publisher.tar.gz mcp-publisher
+      - run: ./mcp-publisher login github-oidc
+      - run: ./mcp-publisher publish

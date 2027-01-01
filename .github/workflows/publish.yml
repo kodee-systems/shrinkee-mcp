@@ -1,0 +1,37 @@
+name: Publish
+
+# Runs only by hand. Nothing here runs on a push or a tag. Check the version and the changelog first.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type the version you are publishing (it must match package.json and server.json)
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    environment: npm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm test
+      - name: The version matches
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          test "$(node -p "require('./package.json').version")" = "$CONFIRM"
+          test "$(node -p "require('./server.json').version")" = "$CONFIRM"
+      # Trusted publishing: configure the package on npmjs.com (Settings, Trusted publisher) for this repository and workflow.
+      - run: npm publish --access public --provenance
+      # The MCP registry entry is a separate step: run registry.yml by hand, after the package is on npm.
