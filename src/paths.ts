@@ -1,6 +1,7 @@
 import { realpath, lstat } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
+import { isUnreplaced } from "./clients.js";
 
 const WINDOWS = process.platform === "win32";
 const FOLD_CASE = WINDOWS || process.platform === "darwin";
@@ -71,7 +72,7 @@ export class PathPolicy {
     const roots: string[] = [];
     const refused: Array<{ folder: string; reason: string }> = [];
     for (const folder of folders) {
-      const problem = lexicalProblem(folder);
+      const problem = isUnreplaced(folder) ? "the client did not replace this variable with a folder" : lexicalProblem(folder);
       if (problem) {
         refused.push({ folder, reason: problem });
         continue;
@@ -92,7 +93,10 @@ export class PathPolicy {
       if (!roots.some((r) => fold(r) === fold(real))) roots.push(real);
     }
     // The base is resolved too, so relative names in answers match the resolved paths (short names, links).
-    const realBase = await realpath(base).catch(() => path.resolve(base));
+    let realBase = await realpath(base).catch(() => path.resolve(base));
+    // A client may start the server in a folder that is never allowed (a plugin in the home folder). Relative
+    // paths of a call then start at the first folder that was named, which is the project.
+    if (roots.length > 0 && dangerousFolder(realBase)) realBase = roots[0]!;
     return { policy: new PathPolicy(roots, realBase), refused };
   }
 

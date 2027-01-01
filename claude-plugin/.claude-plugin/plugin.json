@@ -1,12 +1,13 @@
 {
   "name": "shrinkee",
   "displayName": "Shrinkee",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Optimize, convert and resize the images in your project with the Shrinkee API. Find images, make them smaller, make thumbnails, convert HEIC.",
-  "author": { "name": "Kodee s. r. o.", "email": "support@shrinkee.com", "url": "https://shrinkee.com" },
+  "author": { "name": "Kodee s. r. o.", "email": "info@shrinkee.com", "url": "https://shrinkee.com" },
   "homepage": "https://shrinkee.com/docs/integrations/mcp",
   "repository": "https://github.com/kodee-systems/shrinkee-mcp",
   "license": "MIT",
+  "icon": "./assets/logo.svg",
   "keywords": ["images", "optimize", "webp", "avif", "mcp"],
   "userConfig": {
     "api_key": {

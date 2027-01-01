@@ -16,6 +16,9 @@ export type ServerSetup = { server: McpServer; env: Env; notes: string[] };
 
 type Extra = { cwd?: string; makeClient?: Env["makeClient"]; env?: NodeJS.ProcessEnv; policy?: PathPolicy };
 
+/** The mark of Shrinkee, for clients that show one. */
+const ICONS = [{ src: "https://shrinkee.com/apple-touch-icon.png", mimeType: "image/png", sizes: ["180x180"] }];
+
 /** Resolves the allowed folders once. */
 export async function makeEnv(options: Options, extra?: Extra): Promise<{ env: Env; notes: string[] }> {
   const cwd = extra?.cwd ?? process.cwd();
@@ -27,11 +30,11 @@ export async function makeEnv(options: Options, extra?: Extra): Promise<{ env: E
 
 /** A server instance. The transport entry asks for one per connection; the same factory serves both protocol eras. */
 export function buildServer(env: Env): McpServer {
-  const server = new McpServer({ name: SERVER_NAME, title: "Shrinkee", version: SERVER_VERSION }, { instructions: INSTRUCTIONS });
-  for (const tool of buildTools(env)) {
+  const server = new McpServer({ name: SERVER_NAME, title: "Shrinkee", version: SERVER_VERSION, icons: ICONS }, { instructions: INSTRUCTIONS });
+  for (const tool of buildTools({ ...env, client: () => server.server.getClientVersion()?.name })) {
     server.registerTool(
       tool.name,
-      { title: tool.title, description: tool.description, inputSchema: tool.inputSchema as never, outputSchema: tool.outputSchema as never, annotations: tool.annotations },
+      { title: tool.title, description: tool.description, inputSchema: tool.inputSchema as never, outputSchema: tool.outputSchema as never, annotations: tool.annotations, icons: ICONS },
       tool.handler as never,
     );
   }

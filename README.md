@@ -21,10 +21,17 @@ The assistant says what it saved and how many images it was charged.
 ## Install
 
 1. [Get an API key](https://shrinkee.com/dashboard/api). Image processing needs an active API plan in that workspace.
-2. Give the key to the server as the environment variable `SHRINKEE_API_KEY` (or log in once with the [Shrinkee CLI](https://www.npmjs.com/package/@shrinkee/sdk), `shrinkee login`, and the server uses that login).
+2. Give the key to the server as the environment variable `SHRINKEE_API_KEY` (see below), or log in once with the [Shrinkee CLI](https://www.npmjs.com/package/@shrinkee/sdk), `shrinkee login`, and the server uses that login.
 3. Add the server to your client. **Never write the key into a file that you commit.**
 
 The server starts with `npx -y @shrinkee/mcp`. It may read and write the folder in which your client started it, and the folders you name with `--allow-dir`.
+
+**Set `SHRINKEE_API_KEY` once**, for the clients that take the key from your environment (Claude Desktop keeps it in its own file):
+
+- Windows: press Start, type "environment variables", open "Edit environment variables for your account", click New, and enter the name `SHRINKEE_API_KEY` and your key.
+- macOS: open `~/.zshrc` in a text editor (`open -e ~/.zshrc`), add the line `export SHRINKEE_API_KEY=your-key` and save. Then start the client from a new terminal (`claude`, `codex`, `cursor .`, `code .`): an app opened from the Dock does not read this file.
+
+Then restart the client, and on Windows also the terminal you start it from. A key typed into a command (`setx`, `claude mcp add --env`, `shrinkee login --token`) stays in your shell history.
 
 ### Claude Code
 
@@ -32,17 +39,24 @@ The server starts with `npx -y @shrinkee/mcp`. It may read and write the folder 
 claude mcp add --scope user shrinkee -- npx -y @shrinkee/mcp
 ```
 
-Put `export SHRINKEE_API_KEY=...` in your shell profile first, or pass the key with the command (it is then stored in your user settings, which are not part of any project):
+It works in the folder you start Claude Code in. With the key in your environment that is all; you can also pass the key with the command (it is then stored in your user settings, which are not part of any project, and in your shell history):
 
 ```bash
 claude mcp add --scope user shrinkee --env SHRINKEE_API_KEY=your-key -- npx -y @shrinkee/mcp
 ```
 
-Or use the plugin: `/plugin marketplace add kodee-systems/shrinkee-mcp` and `/plugin install shrinkee@shrinkee`; it asks for the key and keeps it in Claude Code's credential store.
+Or use the plugin: `/plugin marketplace add kodee-systems/shrinkee-mcp` and `/plugin install shrinkee@shrinkee`; it asks for the key, keeps it in Claude Code's credential store and allows your project folder.
 
 ### Claude Desktop
 
-Open Settings, Developer, Edit Config, and add to `claude_desktop_config.json` (a file in your user folder, not in a project):
+Open Settings, Developer, Edit Config. The file is in your user folder, not in a project:
+
+- Windows: `%APPDATA%\Claude\claude_desktop_config.json`, or with the installer from the Microsoft package (MSIX) `%LOCALAPPDATA%\Packages\Claude_pzs8sxrjxfjjc\LocalCache\Roaming\Claude\claude_desktop_config.json`
+- macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
+
+The MSIX build reads the file under `Packages`, and "Edit Config" can open the other one ([reported here](https://github.com/anthropics/claude-code/issues/26073)): if the server doesn't appear after a restart, edit the file under `Packages`.
+
+Add to it:
 
 ```json
 {
@@ -60,7 +74,7 @@ If Windows cannot start `npx`, use `"command": "cmd"` and `"args": ["/c", "npx",
 
 ### Cursor
 
-`.cursor/mcp.json` in the project (or `~/.cursor/mcp.json` for all projects). The key comes from your environment:
+`.cursor/mcp.json` in the project (or `~/.cursor/mcp.json` for all projects; on Windows `%USERPROFILE%\.cursor\mcp.json`). The key comes from your environment. `--allow-dir` is needed, because Cursor starts the server outside your project. If a tool still answers that no folder is allowed, put the block into `.cursor/mcp.json` in the project.
 
 ```json
 {
@@ -68,7 +82,7 @@ If Windows cannot start `npx`, use `"command": "cmd"` and `"args": ["/c", "npx",
     "shrinkee": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@shrinkee/mcp"],
+      "args": ["-y", "@shrinkee/mcp", "--allow-dir", "${workspaceFolder}"],
       "env": { "SHRINKEE_API_KEY": "${env:SHRINKEE_API_KEY}" }
     }
   }
@@ -85,7 +99,7 @@ If Windows cannot start `npx`, use `"command": "cmd"` and `"args": ["/c", "npx",
     "shrinkee": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@shrinkee/mcp"],
+      "args": ["-y", "@shrinkee/mcp", "--allow-dir", "${workspaceFolder}"],
       "env": { "SHRINKEE_API_KEY": "${SHRINKEE_API_KEY}" }
     }
   }
@@ -101,7 +115,7 @@ The older `.vscode/mcp.json`, which VS Code is replacing, can ask for the key on
     "shrinkee": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@shrinkee/mcp"],
+      "args": ["-y", "@shrinkee/mcp", "--allow-dir", "${workspaceFolder}"],
       "env": { "SHRINKEE_API_KEY": "${input:shrinkee-key}" }
     }
   }
@@ -119,7 +133,17 @@ args = ["-y", "@shrinkee/mcp"]
 env_vars = ["SHRINKEE_API_KEY"]
 ```
 
-> The `claude mcp add` command has been run in Claude Code, where the server connects. The snippets for Claude Desktop, Cursor, VS Code and Codex follow each vendor's documentation and have not been run in those clients yet. The server itself is tested with the official MCP client library in both protocol versions, and with the MCP Inspector. If a client's snippet differs, the three facts that matter are the command (`npx -y @shrinkee/mcp`), the environment variable and the allowed folders.
+If a tool answers that your project is outside the allowed folders, add `"--allow-dir", "/path/to/your/project"` to `args`.
+
+### Gemini CLI
+
+Install the extension with `gemini extensions install https://github.com/kodee-systems/shrinkee-mcp`; it passes your project folder to the server.
+
+> Claude Code and Cursor have been run. Claude Desktop, VS Code and Codex have not: their blocks follow the documentation of each vendor. The server itself is tested with the official MCP client library in both protocol versions. If a client's block differs, the three facts that matter are the command (`npx -y @shrinkee/mcp`), the environment variable and the allowed folders.
+
+## The guide for the assistant
+
+The plugins for Cursor and Claude Code also bring a short skill ([skills/shrinkee-images](skills/shrinkee-images/SKILL.md)). It tells the assistant when to use these tools, when to add a Shrinkee SDK to your app for the pictures your users upload, and when the image library you already have is enough.
 
 ## The tools
 
@@ -169,7 +193,7 @@ From 2.95 USD per 1,000 images (graduated), and at least 5 USD per billing perio
 
 ## Links
 
-[Documentation](https://shrinkee.com/docs/integrations/mcp) · [JavaScript SDK](https://www.npmjs.com/package/@shrinkee/sdk) · [API reference](https://shrinkee.com/docs/api) · [Pricing](https://shrinkee.com/pricing) · [Security](SECURITY.md) · [Support](mailto:support@shrinkee.com)
+[Documentation](https://shrinkee.com/docs/integrations/mcp) · [JavaScript SDK](https://www.npmjs.com/package/@shrinkee/sdk) · [API reference](https://shrinkee.com/docs/api) · [Pricing](https://shrinkee.com/pricing) · [Security](SECURITY.md) · [Support](mailto:info@shrinkee.com)
 
 ## License
 

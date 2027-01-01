@@ -4,16 +4,17 @@ import { ShrinkeeApiError, ShrinkeeClient } from "@shrinkee/sdk";
 import * as z from "zod/v4";
 import { adviceFor, clean, displayPath, run, type CommonArgs, type Env, type Operation, type RunResult } from "./engine.js";
 import { writeOutput, exists } from "./files.js";
-import { resolveApiKey } from "./options.js";
+import { keyProblem, resolveApiKey } from "./options.js";
+import { folderAdvice } from "./clients.js";
 import { besideItsOriginal, scan } from "./scan.js";
 import { sniffImage } from "./sniff.js";
 
 const formats = z.enum(["webp", "avif", "jpeg", "png", "jxl"]);
 
 const common = {
-  paths: z.array(z.string().min(1).max(1024)).min(1).max(200).describe("Files, folders or globs (images/**/*.png). Relative to the folder the server started in."),
+  paths: z.array(z.string().min(1).max(1024)).min(1).max(200).describe("Files, folders or globs (images/**/*.png). Relative to the project folder."),
   recursive: z.boolean().optional().describe("Go into subfolders. Default true."),
-  output_dir: z.string().max(1024).optional().describe("Write results here, not next to the originals; subfolders of a named folder are kept. A relative path starts at the folder the server started in, not at the folder of the pictures. An allowed folder."),
+  output_dir: z.string().max(1024).optional().describe("Write results here, not next to the originals; subfolders of a named folder are kept. A relative path starts at the project folder, not at the folder of the pictures. An allowed folder."),
   suffix: z.string().max(32).optional().describe("Added to output names. Default .min or .resized."),
   overwrite: z.boolean().optional().describe("Replace existing outputs. Refused unless the server has --allow-overwrite."),
   dry_run: z.boolean().optional().describe("Plan only: sends nothing, costs nothing."),
@@ -167,7 +168,7 @@ export function buildTools(env: Env): ToolDef[] {
       annotations: { title: "Find images", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
       handler: (async (args: z.infer<typeof findInput>, ctx: Ctx) => {
         if (env.policy.roots.length === 0) {
-          const out = { found: 0, total_bytes: 0, by_format: {}, largest: [], max_images_charged_if_optimized: 0, folders_skipped: 0, skipped: [], not_found: [], truncated: false, partial: false, entries_looked: 0, message: "No folder is allowed. Ask the user to start the server with --allow-dir <folder>." };
+          const out = { found: 0, total_bytes: 0, by_format: {}, largest: [], max_images_charged_if_optimized: 0, folders_skipped: 0, skipped: [], not_found: [], truncated: false, partial: false, entries_looked: 0, message: `No folder is allowed: the client started the server in a folder that is never allowed. Tell the user: ${folderAdvice(env.client?.())}` };
           return { content: [{ type: "text" as const, text: out.message }], structuredContent: out, isError: true };
         }
         const report = progressOf(ctx);
@@ -264,7 +265,7 @@ export function buildTools(env: Env): ToolDef[] {
         const key = await resolveApiKey(env.env ?? process.env);
         const reply = (out: z.infer<typeof accountOutput>, isError = false) => ({ content: [{ type: "text" as const, text: [out.message, out.next_step ? `Next: ${out.next_step}` : ""].filter(Boolean).join("\n") }], structuredContent: out as unknown as Record<string, unknown>, ...(isError ? { isError: true } : {}) });
         if (!key.key) {
-          return reply({ valid: false, key_source: "none", message: "No API key is set.", next_step: "Tell the user to get a key at https://shrinkee.com/dashboard/api and give it to this server as SHRINKEE_API_KEY (see the README of @shrinkee/mcp)." }, true);
+          return reply({ valid: false, key_source: "none", message: `No API key is set.${keyProblem(env.env ?? process.env)}`, next_step: "Tell the user to get a key at https://shrinkee.com/dashboard/api and give it to this server as SHRINKEE_API_KEY (see the README of @shrinkee/mcp)." }, true);
         }
         try {
           const client = env.makeClient ? env.makeClient(key.key) : new ShrinkeeClient({ apiKey: key.key, userAgent: `shrinkee-mcp/${SERVER_VERSION}`, ...(env.options.baseUrl ? { baseUrl: env.options.baseUrl } : {}) });

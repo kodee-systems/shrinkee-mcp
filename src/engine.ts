@@ -7,7 +7,8 @@ import { PathPolicy } from "./paths.js";
 import { scan, type Candidate } from "./scan.js";
 import { OUTPUT_EXTENSION } from "./sniff.js";
 import type { Options } from "./options.js";
-import { resolveApiKey } from "./options.js";
+import { keyProblem, resolveApiKey } from "./options.js";
+import { folderAdvice } from "./clients.js";
 
 export const CONFIRM_ABOVE = 50;
 const OUTPUT_EXTENSIONS = [...new Set(Object.values(OUTPUT_EXTENSION))];
@@ -85,6 +86,8 @@ export type Env = {
   /** Test hook: a client made by the caller. */
   makeClient?: (key: string) => ShrinkeeClient;
   env?: NodeJS.ProcessEnv;
+  /** The name the connected client gave itself. */
+  client?: () => string | undefined;
   /** Test hook: the clock the time budget of find_images reads. */
   now?: () => number;
 };
@@ -180,7 +183,7 @@ export async function run(env: Env, operation: Operation, args: CommonArgs, prog
   }
 
   if (policy.roots.length === 0) {
-    return refuse("No folder is allowed: the client started the server in a folder that is never allowed (a home folder, a drive root or a system folder).", "Ask the user to add --allow-dir <folder> to the server's arguments.");
+    return refuse("No folder is allowed: the client started the server in a folder that is never allowed (a home folder, a drive root or a system folder).", `Tell the user: ${folderAdvice(env.client?.())}`);
   }
 
   const found = await scan(policy, args.paths, { recursive: args.recursive ?? true, outputSuffix: suffix || undefined, skipOutputs: true, ...(env.options.maxEntries ? { maxEntries: env.options.maxEntries } : {}) });
@@ -297,7 +300,7 @@ export async function run(env: Env, operation: Operation, args: CommonArgs, prog
 
   const apiKey = await resolveApiKey(env.env ?? process.env);
   if (!apiKey.key) {
-    return refuse("No API key is set.", "Tell the user to get a key at https://shrinkee.com/dashboard/api and give it to this server as the SHRINKEE_API_KEY environment variable (see the README of @shrinkee/mcp), or to run `shrinkee login`.");
+    return refuse(`No API key is set.${keyProblem(env.env ?? process.env)}`, "Tell the user to get a key at https://shrinkee.com/dashboard/api and give it to this server as the SHRINKEE_API_KEY environment variable (see the README of @shrinkee/mcp), or to run `shrinkee login`.");
   }
   const client = env.makeClient
     ? env.makeClient(apiKey.key)

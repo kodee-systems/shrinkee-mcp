@@ -23,15 +23,17 @@ describe("version", () => {
 // A directory installs what a manifest says, so each one names the exact version of the package.
 describe("the manifests of the directories", () => {
   const { version } = read("package.json");
-  const launchers = {
-    "claude-plugin/.mcp.json": () => read("claude-plugin/.mcp.json").mcpServers,
-    "gemini-extension.json": () => read("gemini-extension.json").mcpServers,
-    "mcp.json": () => read("mcp.json").mcpServers,
-  };
+  // The last value is the variable with which each client names the project.
+  const launchers = [
+    ["claude-plugin/.mcp.json", "${CLAUDE_PROJECT_DIR}"],
+    ["gemini-extension.json", "${workspacePath}"],
+    ["mcp.json", "${workspaceFolder}"],
+  ] as const;
 
-  it.each(Object.entries(launchers))("%s starts exactly this version", (_file, servers) => {
-    expect(servers().shrinkee.command).toBe("npx");
-    expect(servers().shrinkee.args).toEqual(["-y", `@shrinkee/mcp@${version}`]);
+  it.each(launchers)("%s starts exactly this version and allows the project", (file, project) => {
+    const { shrinkee } = read(file).mcpServers;
+    expect(shrinkee.command).toBe("npx");
+    expect(shrinkee.args).toEqual(["-y", `@shrinkee/mcp@${version}`, "--allow-dir", project]);
   });
 
   it("keep the key out of the files and ask the client to store it safely", () => {

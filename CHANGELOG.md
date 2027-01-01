@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.1 — 2027-01-01
+
+- The plugins and the extension for Cursor, Claude Code and Gemini CLI allow your project folder by themselves. In Cursor, 0.1.0 refused every job that reads or writes files
+- The plugins for Cursor and Claude Code have a skill that tells the assistant when to use the tools, when an SDK in your app, and when your own image library is enough
+- A server that a client starts outside the project resolves relative paths in the first folder named with `--allow-dir`
+- A `${...}` that the client did not replace, in a folder or in the key, is reported as that instead of being used
+- The answer "no folder is allowed" says what to add in the client that is connected
+- The server and its tools carry the Shrinkee icon, for clients that show one
+- The contact in the manifests is info@shrinkee.com
+
 ## 0.1.0 — 2027-01-01, first public release
 
 - Four tools: `find_images`, `optimize_images`, `resize_images` and `check_account`

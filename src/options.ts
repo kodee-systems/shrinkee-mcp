@@ -1,6 +1,7 @@
 import { homedir } from "node:os";
 import path from "node:path";
 import { readFile } from "node:fs/promises";
+import { isUnreplaced } from "./clients.js";
 
 export type Options = {
   allowDirs: string[];
@@ -120,10 +121,16 @@ function configPath(env: NodeJS.ProcessEnv): string {
   return path.join(homedir(), ".config", "shrinkee", "config.json");
 }
 
+/** Why there is no key, when the client passed the name of the variable instead of its value. */
+export function keyProblem(env: NodeJS.ProcessEnv = process.env): string {
+  const value = env.SHRINKEE_API_KEY?.trim() ?? "";
+  return isUnreplaced(value) ? ` SHRINKEE_API_KEY holds the text ${value}: the client did not replace it. Set the variable, then restart the client.` : "";
+}
+
 /** The key: the environment first, then the login of the Shrinkee CLI. Never logged, never returned to a tool. */
 export async function resolveApiKey(env: NodeJS.ProcessEnv = process.env): Promise<{ key: string; source: KeySource } | { key: null; source: "none" }> {
   const fromEnv = env.SHRINKEE_API_KEY?.trim();
-  if (fromEnv) return { key: fromEnv, source: "environment" };
+  if (fromEnv && !isUnreplaced(fromEnv)) return { key: fromEnv, source: "environment" };
   try {
     const parsed = JSON.parse(await readFile(configPath(env), "utf8")) as { token?: unknown };
     if (typeof parsed.token === "string" && parsed.token.length > 0) return { key: parsed.token, source: "shrinkee login" };
