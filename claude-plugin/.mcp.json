@@ -2,7 +2,7 @@
   "mcpServers": {
     "shrinkee": {
       "command": "npx",
-      "args": ["-y", "@shrinkee/mcp@0.1.1", "--allow-dir", "${CLAUDE_PROJECT_DIR}"],
+      "args": ["-y", "@shrinkee/mcp@0.1.2"],
       "env": { "SHRINKEE_API_KEY": "${user_config.api_key}" }
     }
   }

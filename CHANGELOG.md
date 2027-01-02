@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2 — 2027-01-02
+
+- 100 images a month are free without a card: the answers, the skill and the README say so
+- The advice after a refusal tells apart: the free images of the month are used up, no card, no API billing, an e-mail address that is not confirmed
+- The plugin for Claude Code has no variable in its command: the server reads your project folder from `CLAUDE_PROJECT_DIR`
+- Grok Build (formerly Cursor) is named as it is called now
+
 ## 0.1.1 — 2027-01-01
 
 - The plugins and the extension for Cursor, Claude Code and Gemini CLI allow your project folder by themselves. In Cursor, 0.1.0 refused every job that reads or writes files

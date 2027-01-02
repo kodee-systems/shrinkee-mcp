@@ -7,7 +7,7 @@
       "name": "shrinkee",
       "source": "./claude-plugin",
       "description": "Optimize, convert and resize the images on your computer with Shrinkee.",
-      "version": "0.1.1"
+      "version": "0.1.2"
     }
   ]
 }

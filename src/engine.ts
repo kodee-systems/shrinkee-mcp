@@ -107,11 +107,19 @@ function percent(before: number, after: number): number {
 export function adviceFor(error: ShrinkeeApiError): string {
   const code = error.code;
   if (error.status === 401) return "The API key was refused. Check SHRINKEE_API_KEY; a new key is at https://shrinkee.com/dashboard/api.";
+  if (code === "API_FREE_LIMIT_REACHED") {
+    const { limit, resets_at: resets } = error.details;
+    const count = typeof limit === "number" ? `${limit} ` : "";
+    const again = typeof resets === "string" ? ` on ${clean(resets.slice(0, 10), 10)} (UTC)` : " next month";
+    return `The ${count}free images of this month are used up; they start again${again}. Tell the user: to process more now, turn on API billing at https://shrinkee.com/dashboard/api.`;
+  }
   if (error.status === 402) {
     return code === "PAYMENT_METHOD_REQUIRED"
       ? "The account has no payment card. Add one in the billing page of the dashboard: https://shrinkee.com/dashboard/billing."
-      : "The key's workspace has no active API plan. Turn API billing on at https://shrinkee.com/dashboard/api, then call again.";
+      : "The key's workspace has no API billing. Turn it on at https://shrinkee.com/dashboard/api, then call again.";
   }
+  if (code === "API_EMAIL_NOT_CONFIRMED") return "The e-mail address of the account is not confirmed, so the free images have not started. Ask the user to confirm it (https://shrinkee.com/dashboard/api sends the mail again), then call again.";
+  if (code === "API_FREE_IP_LIMIT_REACHED" || code === "API_FREE_DAILY_LIMIT_REACHED") return "Free images are stopped for today. Tell the user: try again tomorrow (UTC), or turn on API billing at https://shrinkee.com/dashboard/api.";
   if (error.status === 403) return "This key may not do that. Use a key of a workspace that has API access.";
   if (error.status === 413) return "The file is too large for the API (50 MiB).";
   if (error.status === 415 || error.status === 422) return "The API could not read this file as a picture. Skip it.";
@@ -421,7 +429,7 @@ export async function run(env: Env, operation: Operation, args: CommonArgs, prog
           continue;
         }
         fail(input, clean(error.code, 60), clean(error.message, 200));
-        if (error.status === 401 || error.status === 402 || error.status === 403 || error.code === "DAILY_CAP_REACHED") fatal ??= error;
+        if (error.status === 401 || error.status === 402 || error.status === 403 || error.code === "DAILY_CAP_REACHED" || error.code === "API_FREE_IP_LIMIT_REACHED" || error.code === "API_FREE_DAILY_LIMIT_REACHED") fatal ??= error;
       }
       progress(done, queue.length, `${done} of ${queue.length}`);
     }

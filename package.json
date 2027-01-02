@@ -1,6 +1,6 @@
 {
   "name": "@shrinkee/mcp",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Shrinkee for AI assistants: an MCP server that optimizes and resizes the images on your computer.",
   "license": "MIT",
   "type": "module",

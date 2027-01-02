@@ -1,11 +1,11 @@
 {
   "name": "shrinkee",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Optimize, convert and resize the images on your computer with the Shrinkee API.",
   "mcpServers": {
     "shrinkee": {
       "command": "npx",
-      "args": ["-y", "@shrinkee/mcp@0.1.1", "--allow-dir", "${workspacePath}"],
+      "args": ["-y", "@shrinkee/mcp@0.1.2", "--allow-dir", "${workspacePath}"],
       "env": { "SHRINKEE_API_KEY": "${SHRINKEE_API_KEY:-}" }
     }
   },

@@ -52,6 +52,21 @@ describe("a client that starts the server outside the project", () => {
     });
   });
 
+  // The plugin has no --allow-dir: the client puts the project into CLAUDE_PROJECT_DIR.
+  it.each([
+    ["the home folder", () => homedir()],
+    ["another folder, as a plugin's own", () => project()],
+  ])("allows the project named in CLAUDE_PROJECT_DIR when started in %s", async (_name, folder) => {
+    const dir = project();
+    await picture(path.join(dir, "assets", "a.png"));
+    const { client } = await connect({ cwd: folder(), env: { CLAUDE_PROJECT_DIR: dir, XDG_CONFIG_HOME: path.join(dir, ".no-config") } });
+    try {
+      expect((await find(client, "assets")).found).toBe(1);
+    } finally {
+      await client.close();
+    }
+  });
+
   it.each(["${workspaceFolder}", "${CLAUDE_PROJECT_DIR}", "/work/${workspacePath}"])("refuses the unreplaced %s with a reason, not as a folder", async (value) => {
     const dir = project();
     const { policy, refused } = await PathPolicy.create([value], dir);
@@ -68,12 +83,14 @@ describe("a client that starts the server outside the project", () => {
   });
 
   it.each([
-    ["cursor-vscode", '"--allow-dir", "${workspaceFolder}"', "Cursor"],
+    ["cursor-vscode", '"--allow-dir", "${workspaceFolder}"', "Grok Build (formerly Cursor)"],
+    ["grok-build", '"--allow-dir", "${workspaceFolder}"', "Grok Build (formerly Cursor)"],
     ["claude-code", "claude mcp add", "Claude Code"],
     ["claude-ai", "claude_desktop_config.json", "Claude Desktop"],
     ["Visual Studio Code", ".mcp.json", "VS Code"],
     ["codex-mcp-client", "config.toml", "Codex"],
     ["gemini-cli-mcp-client", "settings.json", "Gemini CLI"],
+    ["Grok", "--allow-dir <folder>", "server's arguments"],
     ["something else", "--allow-dir <folder>", "server's arguments"],
   ])("tells %s the line to add", (name, line, where) => {
     expect(folderAdvice(name)).toContain(line);

@@ -15,7 +15,7 @@ export async function connect(options: { cwd: string; env?: Record<string, strin
     command: process.execPath,
     args: [dist, ...(options.args ?? [])],
     cwd: options.cwd,
-    env: { ...(process.env as Record<string, string>), SHRINKEE_API_KEY: "", XDG_CONFIG_HOME: path.join(options.cwd, ".no-config"), ...options.env },
+    env: { ...(process.env as Record<string, string>), SHRINKEE_API_KEY: "", CLAUDE_PROJECT_DIR: "", XDG_CONFIG_HOME: path.join(options.cwd, ".no-config"), ...options.env },
     stderr: "pipe",
   });
   const client = new Client({ name: "shrinkee-mcp-test", version: "1.0.0" }, options.era === "modern" ? { versionNegotiation: { mode: { pin: "2026-07-28" } } } : undefined);

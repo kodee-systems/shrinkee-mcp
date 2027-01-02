@@ -9,7 +9,8 @@ export function isUnreplaced(value: string): boolean {
 }
 
 const ADVICE: Array<[RegExp, string]> = [
-  [/cursor/i, 'In Cursor, add "--allow-dir", "${workspaceFolder}" to the args of the shrinkee server in mcp.json, open a folder, and restart Cursor.'],
+  // The app has a new name since 30 November 2026; both are recognized.
+  [/cursor|grok[ _-]?build/i, 'In Grok Build (formerly Cursor), add "--allow-dir", "${workspaceFolder}" to the args of the shrinkee server in mcp.json, open a folder, and restart the app.'],
   [/claude[ -]?code/i, "In Claude Code, start it in your project folder, or add the server again with --allow-dir: claude mcp add --scope user shrinkee -- npx -y @shrinkee/mcp --allow-dir /path/to/your/project"],
   [/claude/i, 'In Claude Desktop, add "--allow-dir", "/path/to/your/images" to the args of the shrinkee server in claude_desktop_config.json, and restart Claude Desktop.'],
   [/visual studio code|vscode/i, 'In VS Code, add "--allow-dir", "${workspaceFolder}" to the args of the shrinkee server in .mcp.json, open a folder, and restart the server.'],

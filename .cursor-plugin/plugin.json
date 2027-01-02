@@ -1,7 +1,7 @@
 {
   "name": "shrinkee",
   "displayName": "Shrinkee",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Optimize, convert and resize the images in your project with the Shrinkee API.",
   "author": { "name": "Kodee s. r. o.", "email": "info@shrinkee.com" },
   "homepage": "https://shrinkee.com/docs/integrations/mcp",

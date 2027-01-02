@@ -154,7 +154,7 @@ describe("optimize_images", () => {
 describe("errors tell the model what to do", () => {
   it.each([
     ["key-401", "dashboard/api"],
-    ["key-402", "API plan"],
+    ["key-402", "API billing"],
   ])("%s is a tool error with the next step, and the key is never in the answer", async (key, hint) => {
     const { client } = await session({ key });
     const result = await call(client, "optimize_images", { paths: ["a.jpg"] });

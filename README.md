@@ -20,11 +20,11 @@ The assistant says what it saved and how many images it was charged.
 
 ## Install
 
-1. [Get an API key](https://shrinkee.com/dashboard/api). Image processing needs an active API plan in that workspace.
+1. [Get an API key](https://shrinkee.com/dashboard/api). 100 images a month free, no card. After that from 5 USD a month, 2.95 USD per 1,000 images.
 2. Give the key to the server as the environment variable `SHRINKEE_API_KEY` (see below), or log in once with the [Shrinkee CLI](https://www.npmjs.com/package/@shrinkee/sdk), `shrinkee login`, and the server uses that login.
 3. Add the server to your client. **Never write the key into a file that you commit.**
 
-The server starts with `npx -y @shrinkee/mcp`. It may read and write the folder in which your client started it, and the folders you name with `--allow-dir`.
+The server starts with `npx -y @shrinkee/mcp`. It may read and write the folder in which your client started it, the project that Claude Code names in `CLAUDE_PROJECT_DIR`, and the folders you name with `--allow-dir`.
 
 **Set `SHRINKEE_API_KEY` once**, for the clients that take the key from your environment (Claude Desktop keeps it in its own file):
 
@@ -72,9 +72,11 @@ Add to it:
 
 If Windows cannot start `npx`, use `"command": "cmd"` and `"args": ["/c", "npx", "-y", "@shrinkee/mcp", ...]`. Claude Desktop starts the server in its own folder, not in yours, so name the folder of your pictures with `--allow-dir`.
 
-### Cursor
+### Grok Build desktop app
 
-`.cursor/mcp.json` in the project (or `~/.cursor/mcp.json` for all projects; on Windows `%USERPROFILE%\.cursor\mcp.json`). The key comes from your environment. `--allow-dir` is needed, because Cursor starts the server outside your project. If a tool still answers that no folder is allowed, put the block into `.cursor/mcp.json` in the project.
+The app was called Cursor until 30 November 2026; its files keep the name `.cursor`.
+
+`.cursor/mcp.json` in the project (or `~/.cursor/mcp.json` for all projects; on Windows `%USERPROFILE%\.cursor\mcp.json`). The key comes from your environment. `--allow-dir` is needed, because the app starts the server outside your project. If a tool still answers that no folder is allowed, put the block into `.cursor/mcp.json` in the project.
 
 ```json
 {
@@ -139,11 +141,11 @@ If a tool answers that your project is outside the allowed folders, add `"--allo
 
 Install the extension with `gemini extensions install https://github.com/kodee-systems/shrinkee-mcp`; it passes your project folder to the server.
 
-> Claude Code and Cursor have been run. Claude Desktop, VS Code and Codex have not: their blocks follow the documentation of each vendor. The server itself is tested with the official MCP client library in both protocol versions. If a client's block differs, the three facts that matter are the command (`npx -y @shrinkee/mcp`), the environment variable and the allowed folders.
+> Claude Code and the Grok Build desktop app (formerly Cursor) have been run. Claude Desktop, VS Code and Codex have not: their blocks follow the documentation of each vendor. The server itself is tested with the official MCP client library in both protocol versions. If a client's block differs, the three facts that matter are the command (`npx -y @shrinkee/mcp`), the environment variable and the allowed folders.
 
 ## The guide for the assistant
 
-The plugins for Cursor and Claude Code also bring a short skill ([skills/shrinkee-images](skills/shrinkee-images/SKILL.md)). It tells the assistant when to use these tools, when to add a Shrinkee SDK to your app for the pictures your users upload, and when the image library you already have is enough.
+The plugins for Grok Build (formerly Cursor) and Claude Code also bring a short skill ([skills/shrinkee-images](skills/shrinkee-images/SKILL.md)). It tells the assistant when to use these tools, when to add a Shrinkee SDK to your app for the pictures your users upload, and when the image library you already have is enough.
 
 ## The tools
 
@@ -160,7 +162,7 @@ Both writing tools take `dry_run` (the plan, free), `output_dir`, `suffix`, `rec
 
 The assistant chooses the arguments, and it can be misled by text in a web page, a file or a file name. So:
 
-- **Only your folders.** The folder where the client started the server, plus `--allow-dir` folders. Links and junctions are resolved before the check, and a path that leads out is refused. Your home folder, a drive root and system folders are never allowed, also if you name them.
+- **Only your folders.** The folder where the client started the server, the project in `CLAUDE_PROJECT_DIR`, plus `--allow-dir` folders. Links and junctions are resolved before the check, and a path that leads out is refused. Your home folder, a drive root and system folders are never allowed, also if you name them.
 - **Originals are never overwritten or deleted.** The result is written next to the original (`photo.min.webp`) or in `output_dir`, which keeps the subfolders of a folder you named. The file this call would write is skipped when it already exists, and is not charged again. Two pictures that would get the same name (`a.jpg` and `a.png` converted to WebP) are not both sent: the second is reported as `OUTPUT_NAME_CONFLICT`. If the API has to answer in another format than you asked for, the file says both (`photo.min.avif.png`). Replacing outputs needs `overwrite: true` in the call **and** `--allow-overwrite` when the server starts.
 - **Cost guard.** More than 50 images in one call are not sent: the answer says how many there are, and the assistant has to ask you and confirm with `max_images`. `--max-images-per-session` (500 by default) is a hard limit.
 - Only real pictures, judged by their content, not by the extension. Hidden folders, `node_modules` and `.git` are skipped unless you name them.
@@ -181,7 +183,9 @@ The assistant chooses the arguments, and it can be misled by text in a web page,
 ## Troubleshooting
 
 - **"No API key is set."** Set `SHRINKEE_API_KEY` in the client's server settings (see above) or run `shrinkee login`.
-- **"The key's workspace has no active API plan" (402).** Turn on API billing in the [dashboard](https://shrinkee.com/dashboard/api).
+- **The free images of the month are used up (402).** The answer says when they start again. To go on now, turn on API billing in the [dashboard](https://shrinkee.com/dashboard/api).
+- **"The key's workspace has no API billing" (402).** Turn it on in the [dashboard](https://shrinkee.com/dashboard/api).
+- **The e-mail address is not confirmed (403).** Confirm it; the [dashboard](https://shrinkee.com/dashboard/api) sends the mail again.
 - **"outside the allowed folders".** The client started the server in another folder. Add `--allow-dir <folder>`.
 - **"No folder is allowed."** The client started the server in your home folder, a drive root or a system folder. Add `--allow-dir <your project folder>`.
 - **A long job ends with "Call again with the same arguments".** The server stops starting new images after the call budget, and after a cancel. Ask the assistant to continue; finished files are skipped and not charged twice.
@@ -189,7 +193,7 @@ The assistant chooses the arguments, and it can be misled by text in a web page,
 
 ## Pricing
 
-From 2.95 USD per 1,000 images (graduated), and at least 5 USD per billing period. A payment card is required. Details on [shrinkee.com/pricing](https://shrinkee.com/pricing).
+100 images a month free, no card. After that from 5 USD a month, 2.95 USD per 1,000 images. Prices are graduated, and a payment card is needed only for API billing. Details on [shrinkee.com/pricing](https://shrinkee.com/pricing). Your data: [privacy](https://shrinkee.com/privacy) and [terms](https://shrinkee.com/terms).
 
 ## Links
 

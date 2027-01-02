@@ -20,7 +20,7 @@ The package comes from [JitPack](https://jitpack.io), so add its repository too.
   <dependency>
     <groupId>com.shrinkee</groupId>
     <artifactId>shrinkee-java</artifactId>
-    <version>1.0.0</version>
+    <version>1.0.1</version>
   </dependency>
 </dependencies>
 ```
@@ -48,7 +48,7 @@ application {
 }
 
 dependencies {
-    implementation("com.shrinkee:shrinkee-java:1.0.0")
+    implementation("com.shrinkee:shrinkee-java:1.0.1")
 }
 ```
 
@@ -127,7 +127,7 @@ try {
     client.optimize(Path.of("photo.jpg"));
 } catch (ShrinkeeApiException error) {
     if (error.getStatus() == 402) {
-        System.err.println("Check the API plan and the card: https://shrinkee.com/dashboard/billing");
+        System.err.println("API billing or a card is needed: https://shrinkee.com/dashboard/billing");
     } else {
         System.err.printf("%d %s: %s (request %s)%n",
                 error.getStatus(), error.getCode(), error.getMessage(), error.getRequestId().orElse("none"));

@@ -7,13 +7,13 @@
     "url": "https://github.com/kodee-systems/shrinkee-mcp",
     "source": "github"
   },
-  "version": "0.1.1",
+  "version": "0.1.2",
   "icons": [{ "src": "https://shrinkee.com/apple-touch-icon.png", "mimeType": "image/png", "sizes": ["180x180"] }],
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@shrinkee/mcp",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "transport": {
         "type": "stdio"
       },

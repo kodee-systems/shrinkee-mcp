@@ -270,7 +270,7 @@ export function buildTools(env: Env): ToolDef[] {
         try {
           const client = env.makeClient ? env.makeClient(key.key) : new ShrinkeeClient({ apiKey: key.key, userAgent: `shrinkee-mcp/${SERVER_VERSION}`, ...(env.options.baseUrl ? { baseUrl: env.options.baseUrl } : {}) });
           const who = await client.whoami();
-          return reply({ valid: true, workspace: clean(who.workspaceName), workspace_id: clean(who.workspaceId, 80), key_source: key.source, message: `The key works. Workspace: ${clean(who.workspaceName)}. Processing images needs an active API plan in that workspace; this check cannot see the plan.` });
+          return reply({ valid: true, workspace: clean(who.workspaceName), workspace_id: clean(who.workspaceId, 80), key_source: key.source, message: `The key works. Workspace: ${clean(who.workspaceName)}. An account without API billing has 100 free images a month; this check cannot see how many are left.` });
         } catch (error) {
           if (error instanceof ShrinkeeApiError) return reply({ valid: false, key_source: key.source, message: `The API answered ${error.status} ${clean(error.code, 60)}: ${clean(error.message)}`, next_step: adviceFor(error) }, true);
           return reply({ valid: false, key_source: key.source, message: "The API could not be reached.", next_step: "Check the connection and call again." }, true);

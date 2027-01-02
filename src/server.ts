@@ -22,7 +22,11 @@ const ICONS = [{ src: "https://shrinkee.com/apple-touch-icon.png", mimeType: "im
 /** Resolves the allowed folders once. */
 export async function makeEnv(options: Options, extra?: Extra): Promise<{ env: Env; notes: string[] }> {
   const cwd = extra?.cwd ?? process.cwd();
-  const { policy, refused } = extra?.policy ? { policy: extra.policy, refused: [] } : await PathPolicy.create([cwd, ...options.allowDirs], cwd);
+  // A plugin cannot name the project in its command: the client puts it into the server's environment.
+  const project = (extra?.env ?? process.env).CLAUDE_PROJECT_DIR || undefined;
+  const { policy, refused } = extra?.policy
+    ? { policy: extra.policy, refused: [] }
+    : await PathPolicy.create([...(project ? [project] : []), cwd, ...options.allowDirs], project ?? cwd);
   const notes = refused.map((r) => `not allowed: ${clean(r.folder)}: ${r.reason}`);
   const env: Env = { options, policy, session: newSession(), ...(extra?.makeClient ? { makeClient: extra.makeClient } : {}), ...(extra?.env ? { env: extra.env } : {}) };
   return { env, notes };

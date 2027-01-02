@@ -25,7 +25,6 @@ describe("the manifests of the directories", () => {
   const { version } = read("package.json");
   // The last value is the variable with which each client names the project.
   const launchers = [
-    ["claude-plugin/.mcp.json", "${CLAUDE_PROJECT_DIR}"],
     ["gemini-extension.json", "${workspacePath}"],
     ["mcp.json", "${workspaceFolder}"],
   ] as const;
@@ -34,6 +33,14 @@ describe("the manifests of the directories", () => {
     const { shrinkee } = read(file).mcpServers;
     expect(shrinkee.command).toBe("npx");
     expect(shrinkee.args).toEqual(["-y", `@shrinkee/mcp@${version}`, "--allow-dir", project]);
+  });
+
+  // The directory's check follows no variable in a command but the plugin's own folder: the server reads
+  // the project from CLAUDE_PROJECT_DIR in its environment (tests/clients.test.ts).
+  it("starts the plugin with exactly this version and no variable in the command", () => {
+    const { shrinkee } = read("claude-plugin/.mcp.json").mcpServers;
+    expect(shrinkee.command).toBe("npx");
+    expect(shrinkee.args).toEqual(["-y", `@shrinkee/mcp@${version}`]);
   });
 
   it("keep the key out of the files and ask the client to store it safely", () => {

@@ -74,7 +74,7 @@ try
 }
 catch (ShrinkeeException error) when (error.Status == 402)
 {
-    Console.Error.WriteLine("Check the API plan and the card: https://shrinkee.com/dashboard/billing");
+    Console.Error.WriteLine("API billing or a card is needed: https://shrinkee.com/dashboard/billing");
 }
 catch (ShrinkeeException error)
 {
